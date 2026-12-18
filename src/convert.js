@@ -176,7 +176,9 @@ function writeLine(out, idx, ring, sqTolerance, isPolygon, isOuter, S, O, R) {
 
         if (j > 0) {
             if (isPolygon) {
-                size += (x0 * y - x * y0) / 2; // signed area (storage² units; Float64 intermediate)
+                // Translate to the first vertex so large products do not cancel out small ring areas.
+                const ox = out[coords0], oy = out[coords0 + 1];
+                size += ((x0 - ox) * (y - oy) - (x - ox) * (y0 - oy)) / 2;
             } else {
                 const dx = x - x0, dy = y - y0;
                 size += Math.sqrt(dx * dx + dy * dy); // length (storage units)
