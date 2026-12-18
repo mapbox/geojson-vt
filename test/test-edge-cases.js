@@ -21,6 +21,24 @@ test('Int32 gate boundary: worldSpan == 2^32 falls back to Float64', () => {
     assert.deepEqual(justOver.getTile(0, 0, 0).features, justUnder.getTile(0, 0, 0).features);
 });
 
+test('small polygons far from the origin survive area filtering in either winding', () => {
+    // A 9 by 9 square in max-zoom storage units. Products of absolute
+    // coordinates round away its area, even though it exceeds the tolerance.
+    const ring = [
+        [-149.899995, 61.2], [-149.899995, 61.19999927],
+        [-149.89999349, 61.19999927], [-149.89999349, 61.2], [-149.899995, 61.2]
+    ];
+    for (const outer of [ring, ring.slice().reverse()]) {
+        const index = new GeoJSONVT({type: 'Polygon', coordinates: [outer]},
+            {maxZoom: 18, extent: 8192, tolerance: 2});
+        const tile = index.getTile(17, 10959, 37173);
+        assert.equal(tile.features.length, 1);
+        assert.deepEqual(tile.features[0].geometry, [
+            [[634, 1133], [639, 1133], [639, 1137], [634, 1137], [634, 1133]]
+        ]);
+    }
+});
+
 test('hole-first MultiPolygon: ring 0 treated as outer per GeoJSON spec', () => {
     // Two-polygon MultiPolygon. Each polygon's ring 0 is the outer ring, as required by the GeoJSON spec.
     // v4 silently rewound malformed inputs; v5 trusts ring 0 = outer. This test pins the spec-compliant behavior
