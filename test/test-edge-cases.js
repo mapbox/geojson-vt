@@ -57,6 +57,18 @@ test('hole-first MultiPolygon: ring 0 treated as outer per GeoJSON spec', () => 
     assert.equal(tile.features[0].geometry.length, 2);
 });
 
+test('lineMetrics stay ordered when a line ends on the tile buffer boundary', () => {
+    // At z4 the last point is exactly 64 tile units west of x=8. Earlier
+    // clips round intersections, so the accumulated distance can exceed size.
+    const index = new GeoJSONVT({
+        type: 'LineString', coordinates: [[-1, 1], [-0.3515625, -0.3]]
+    }, {lineMetrics: true, maxZoom: 4, buffer: 64});
+    const [feature] = index.getTile(4, 8, 8).features;
+    assert.equal(feature.tags.mapbox_clip_start, 1);
+    assert.equal(feature.tags.mapbox_clip_end, 1);
+    assert.equal(feature.tags.mapbox_clip_seg_len, 0);
+});
+
 test('degenerate lineMetrics lines: no NaN in mapbox_clip_start/end', () => {
     // Both endpoints land in the same storage cell, or within one quantum of it, so the stored ringSize
     // truncates to 0 while the line itself survives at maxZoom (tolerance is 0 there). Dividing the running
