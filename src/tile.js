@@ -128,7 +128,7 @@ function addFeature(tile, feature, tolerance, options, z2, tx, ty, extent, Coord
         /* eslint-disable camelcase */
         tags.mapbox_clip_feature_len = size * lenScale;
         tags.mapbox_clip_seg_len = (end - start) * lenScale;
-        tags.mapbox_clip_start = size > 0 ? Math.max(0, start / size) : 0;
+        tags.mapbox_clip_start = size > 0 ? Math.min(1, Math.max(0, start / size)) : 0;
         tags.mapbox_clip_end = end >= size ? 1 : end / size;
         /* eslint-enable camelcase */
     }
