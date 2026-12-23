@@ -49,11 +49,14 @@ For a zero-copy alternative, `getTileRaw` hands back the tile as stored &mdash; 
 `[x, y, x, y, ...]` typed arrays, one per ring, with no per-coordinate objects:
 
 ```js
-const {features} = tileIndex.getTileRaw(z, x, y);
+const rawTile = tileIndex.getTileRaw(z, x, y); // null outside the data
+if (rawTile) {
+    const {features} = rawTile;
 
-for (const {type, geometry} of features) {
-	// type 4 is a lone point, with `x`/`y` inline instead of a `geometry`;
-	// 1 is a multi-point (one flat array), 2 and 3 are lines and polygons (an array of rings)
+    for (const {type, geometry} of features) {
+        // type 4 is a lone point, with `x`/`y` inline instead of a `geometry`;
+        // 1 is a multi-point (one flat array), 2 and 3 are lines and polygons (an array of rings)
+    }
 }
 ```
 
