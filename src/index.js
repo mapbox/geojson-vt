@@ -205,7 +205,8 @@ export default class GeoJSONVT {
         const options = /** @type {InternalOptions} */ (this.options);
         const debug = options.debug;
 
-        if (z < 0 || z > 24) return null;
+        if (!Number.isInteger(z) || z < 0 || z > 24) return null;
+        if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
 
         const z2 = 1 << z;
         x = (x + z2) & (z2 - 1); // wrap tile x coordinate

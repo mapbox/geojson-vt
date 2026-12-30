@@ -192,3 +192,15 @@ test('getTile: line metrics with vertex on tile border (geojson-vt-cpp#92)', () 
 function getJSON(name) {
     return JSON.parse(fs.readFileSync(new URL(`fixtures/${name}`, import.meta.url)));
 }
+
+test('invalid tile coordinates cannot alias cached tiles', () => {
+    const index = new GeoJSONVT({type: 'Point', coordinates: [90, 45]});
+    for (const method of ['getTile', 'getTileRaw']) {
+        const tile = index[method](1, 1, 0);
+        assert.ok(tile);
+        assert.deepEqual(index[method]('1', '-1', '0'), tile);
+        assert.equal(index[method](1, 0, 0.5), null);
+        assert.equal(index[method](1, 1.5, 0), null);
+        assert.equal(index[method](0, NaN, 0), null);
+    }
+});
