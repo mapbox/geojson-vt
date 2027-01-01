@@ -9,6 +9,23 @@ import {KEEP_Z} from './feature.js';
 
 /** @param {CoordArray} coords @param {number} first @param {number} last @param {number} sqTolerance */
 export default function simplify(coords, first, last, sqTolerance) {
+    while (last - first > 3) {
+        const i = markPivot(coords, first, last, sqTolerance);
+        if (i === -1) return;
+
+        // Recurse only on the shorter side so even one-sided splits use logarithmic stack space.
+        if (i - first < last - i) {
+            if (i - first > 3) simplify(coords, first, i, sqTolerance);
+            first = i;
+        } else {
+            if (last - i > 3) simplify(coords, i, last, sqTolerance);
+            last = i;
+        }
+    }
+}
+
+/** @param {CoordArray} coords @param {number} first @param {number} last @param {number} sqTolerance */
+function markPivot(coords, first, last, sqTolerance) {
     let maxSqDist = sqTolerance;
     const mid = first + ((last - first) >> 1);
     let minPosToMid = last - first;
@@ -41,12 +58,12 @@ export default function simplify(coords, first, last, sqTolerance) {
     if (maxSqDist > sqTolerance) {
         // maxSqDist > sqTolerance implies index was assigned
         const i = /** @type {number} */ (index);
-        if (i - first > 3) simplify(coords, first, i, sqTolerance);
         // clamp to KEEP_Z: at near-2^32 world spans the max perpendicular distance (~span/sqrt(2)) exceeds
         // Int32 range and would wrap negative on store, dropping a vertex that should always be kept
         coords[i + 2] = Math.min(Math.sqrt(maxSqDist), KEEP_Z);
-        if (last - i > 3) simplify(coords, i, last, sqTolerance);
+        return i;
     }
+    return -1;
 }
 
 // square distance from a point to a segment

@@ -68,10 +68,20 @@ test('simplifies points correctly with the given tolerance', () => {
 test('does not throw max call stack error on bad long input', () => {
     const coords = [];
     for (let i = 0; i < 1400; i++) {
-        coords.push([0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]);
+        coords.push(0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0);
     }
 
     assert.doesNotThrow(() => {
-        simplify(coords, 2e-15);
+        simplify(coords, 0, coords.length - 3, 2e-15);
     });
+});
+
+test('simplifies a tapering zigzag with successive pivots near one end', () => {
+    const n = 8200;
+    const coords = [];
+    for (let i = 0; i < n; i++) {
+        coords.push(i, (i % 2 ? 1 : -1) * (n - i) / n, 0);
+    }
+    simplify(coords, 0, coords.length - 3, 0);
+    for (let i = 1; i < n - 1; i++) assert.ok(coords[3 * i + 2] > 0);
 });
