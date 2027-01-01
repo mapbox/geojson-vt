@@ -146,6 +146,8 @@ function pushFeature(features, id, type, geom, tags, options, size) {
 
 /** @param {AnyFeature[]} features @param {Id|undefined} id @param {number[][]} coords @param {Tags} tags @param {number} sqTolerance @param {Options} options */
 function pushLine(features, id, coords, tags, sqTolerance, options) {
+    if (!coords.length) return;
+
     const out = new options.CoordArray(2 + coords.length * 3);
     writeLine(out, 0, coords, sqTolerance, false, false, options.worldScale, options.originShift, options.useInt32);
     pushFeature(features, id, LINE, out, tags, options, lastLineSize);
