@@ -57,6 +57,17 @@ test('hole-first MultiPolygon: ring 0 treated as outer per GeoJSON spec', () => 
     assert.equal(tile.features[0].geometry.length, 2);
 });
 
+test('lineMetrics skips empty parts of a MultiLineString', () => {
+    const line = [[1, 1], [2, 2]];
+    const options = {lineMetrics: true, maxZoom: 0};
+    const mixed = new GeoJSONVT({type: 'MultiLineString', coordinates: [[], line, []]}, options);
+    const single = new GeoJSONVT({type: 'LineString', coordinates: line}, options);
+    const empty = new GeoJSONVT({type: 'MultiLineString', coordinates: [[], []]}, options);
+
+    assert.deepEqual(mixed.getTile(0, 0, 0), single.getTile(0, 0, 0));
+    assert.equal(empty.getTile(0, 0, 0), null);
+});
+
 test('degenerate lineMetrics lines: no NaN in mapbox_clip_start/end', () => {
     // Both endpoints land in the same storage cell, or within one quantum of it, so the stored ringSize
     // truncates to 0 while the line itself survives at maxZoom (tolerance is 0 there). Dividing the running
